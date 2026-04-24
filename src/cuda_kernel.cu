@@ -1,28 +1,27 @@
-#include "../include/cuda_kernel.cuh"
+#include <cuda_runtime.h>
 #include <device_launch_parameters.h>
 #include <cmath>
 
-__global__ void euclidean_kernel(const float* d_matrix, const float* d_target, float* d_results, 
-                                  int num_users, int num_features) {
-    int user_idx = blockIdx.x * blockDim.x + threadIdx.x;
+// Kernel para calcular Distancia Euclidiana en paralelo
+__global__ void euclidean_distance_kernel(const float* d_matrix, const float* d_target, float* d_results, int num_users, int num_features) {
+    int u_idx = blockIdx.x * blockDim.x + threadIdx.x;
 
-    if (user_idx < num_users) {
-        float sum = 0.0f;
-        for (int j = 0; j < num_features; ++j) {
-            float diff = d_matrix[user_idx * num_features + j] - d_target[j];
-            sum += diff * diff;
+    if (u_idx < num_users) {
+        float accumulated_dist = 0.0f;
+        for (int i = 0; i < num_features; ++i) {
+            float diff = d_matrix[u_idx * num_features + i] - d_target[i];
+            accumulated_dist += diff * diff;
         }
-        d_results[user_idx] = sqrtf(sum);
+        d_results[u_idx] = sqrtf(accumulated_dist);
     }
 }
 
-void launch_distance_kernel(const float* d_matrix, const float* d_target, float* d_results, 
-                            int num_users, int num_features) {
+// Función puente para lanzar el kernel desde C++
+void launch_euclidean_kernel(const float* d_matrix, const float* d_target, float* d_results, int num_users, int num_features) {
     int threadsPerBlock = 256;
     int blocksPerGrid = (num_users + threadsPerBlock - 1) / threadsPerBlock;
 
-    euclidean_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_matrix, d_target, d_results, num_users, num_features);
+    euclidean_distance_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_matrix, d_target, d_results, num_users, num_features);
     
-    // Sincronizar para asegurar que el cálculo terminó
-    cudaDeviceSynchronize();
+    cudaDeviceSynchronize(); // Esperar a que la GPU termine
 }

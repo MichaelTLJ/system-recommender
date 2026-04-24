@@ -1,37 +1,32 @@
 cmake_minimum_required(VERSION 3.18)
-project(RecomendadorCUDA LANGUAGES CXX CUDA)
+project(system-recommender LANGUAGES CXX CUDA)
 
-# 1. Configuración de Estándares
+# Configuración de estándares
 set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CUDA_STANDARD 17)
-set(CMAKE_CUDA_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# 2. Buscar dependencias (Esto quita los errores de IntelliSense)
-# Busca Python y sus headers de desarrollo
+# 1. Localizar Python 3.14
 find_package(Python COMPONENTS Interpreter Development REQUIRED)
 
-# Busca Pybind11 (debe estar instalado: pip install pybind11)
+# 2. Configurar la ruta de pybind11 que encontraste
+set(pybind11_DIR "C:/Users/Michael/AppData/Local/Python/pythoncore-3.14-64/Lib/site-packages/pybind11/share/cmake/pybind11")
+
+# 3. Ahora el paquete se encontrará sin problemas
 find_package(pybind11 REQUIRED)
 
-# 3. Definir el módulo de salida (el nombre que importarás en Python)
+
 pybind11_add_module(cuda_rec_engine
     src/binding.cpp
-    src/cuda_kernels.cu
+    src/recommender.cpp
+    src/cuda_kernel.cu
 )
 
-# 4. Incluir carpetas de headers
-target_include_directories(cuda_rec_engine PRIVATE 
-    ${PROJECT_SOURCE_DIR}/include
-    ${Python_INCLUDE_DIRS}
-)
+# 5. Incluir la carpeta de tus headers para que IntelliSense encuentre "cuda_kernel.cuh"
+target_include_directories(cuda_rec_engine PRIVATE ${PROJECT_SOURCE_DIR}/include)
 
-# 5. Configurar arquitectura de tu GPU (Para tu laptop Michael)
-# sm_89 es para la serie RTX 40 (como tu 4050), sm_86 para la serie 30
+# 6. Configurar arquitectura para tu RTX 4050
 set_target_properties(cuda_rec_engine PROPERTIES 
     CUDA_ARCHITECTURES "89"
     CUDA_SEPARABLE_COMPILATION ON
 )
-
-# 6. Vincular librerías de CUDA
-target_link_libraries(cuda_rec_engine PRIVATE cudart)
