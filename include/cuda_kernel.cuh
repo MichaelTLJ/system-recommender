@@ -1,10 +1,18 @@
-#ifndef CUDA_KERNELS_CUH
-#define CUDA_KERNELS_CUH
+#pragma once
 
-#include <cuda_runtime.h>
+#include <vector>
 
-// Lanza el kernel para calcular distancias en la GPU
-void launch_distance_kernel(const float* d_matrix, const float* d_target, float* d_results, 
-                            int num_users, int num_features);
+void launch_euclidean_kernel(
+    const float* d_matrix,
+    const float* d_target,
+    float* d_results,
+    int num_users,
+    int num_features
+);
 
-#endif
+std::vector<float> run_cuda_recommendation(
+    const float* h_matrix,
+    const float* h_target,
+    int num_users,
+    int num_features
+);

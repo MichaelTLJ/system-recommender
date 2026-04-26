@@ -1,32 +1,47 @@
 #include <pybind11/pybind11.h>
-#include <pybind11/numpy.h>
-#include <vector>
+#include <pybind11/stl.h>
+
+#include "../include/data_loader.hpp"
+#include "../include/recommender.hpp"
+#include "../include/knn.hpp"
 
 namespace py = pybind11;
 
-// Declaración de la función de recommender.cpp
-std::vector<float> run_cuda_recommendation(const float* h_matrix, const float* h_target, int num_users, int num_features);
-
-py::array_t<float> compute_distances(py::array_t<float> dataset, py::array_t<float> target) {
-    auto buf_ds = dataset.request();
-    auto buf_tg = target.request();
-
-    int num_users = buf_ds.shape[0];
-    int num_features = buf_ds.shape[1];
-
-    // Llamamos a nuestra lógica de C++/CUDA
-    std::vector<float> result_vec = run_cuda_recommendation(
-        static_cast<float*>(buf_ds.ptr), 
-        static_cast<float*>(buf_tg.ptr), 
-        num_users, 
-        num_features
-    );
-
-    // Convertimos el std::vector de vuelta a un array de NumPy para Python
-    return py::array_t<float>(num_users, result_vec.data());
-}
-
 PYBIND11_MODULE(cuda_rec_engine, m) {
-    m.doc() = "Motor de recomendación acelerado por CUDA para Michael";
-    m.def("compute_distances", &compute_distances, "Calcula distancias euclidianas en GPU");
+    py::class_<Rating>(m, "Rating")
+        .def(py::init<int, int, float>())
+        .def_readonly("userId", &Rating::userId)
+        .def_readonly("movieId", &Rating::movieId)
+        .def_readonly("rating", &Rating::rating);
+
+    py::class_<Movie>(m, "Movie")
+        .def(py::init<int, std::string, std::string>())
+        .def_readonly("movieId", &Movie::movieId)
+        .def_readonly("title", &Movie::title)
+        .def_readonly("genres", &Movie::genres);
+
+    py::class_<Recommendation>(m, "Recommendation")
+        .def_readonly("movieId", &Recommendation::movieId)
+        .def_readonly("title", &Recommendation::title)
+        .def_readonly("genres", &Recommendation::genres)
+        .def_readonly("predictedRating", &Recommendation::predictedRating)
+        .def_readonly("neighborVotes", &Recommendation::neighborVotes)
+        .def_readonly("variance", &Recommendation::variance)
+        .def_readonly("standardError", &Recommendation::standardError)
+        .def_readonly("confidenceScore", &Recommendation::confidenceScore);
+
+    py::class_<Neighbor>(m, "Neighbor")
+        .def_readonly("userId", &Neighbor::userId)
+        .def_readonly("score", &Neighbor::score)
+        .def_readonly("adjustedScore", &Neighbor::adjustedScore)
+        .def_readonly("variance", &Neighbor::variance)
+        .def_readonly("standardError", &Neighbor::standardError)
+        .def_readonly("moviesInCommon", &Neighbor::moviesInCommon)
+        .def_readonly("confidenceScore", &Neighbor::confidenceScore);
+
+    m.def("load_ratings", &load_ratings);
+    m.def("load_movies", &load_movies);
+    m.def("build_user_ratings", &build_user_ratings);
+    m.def("find_knn", &find_knn);
+    m.def("recommend_movies", &recommend_movies);
 }
