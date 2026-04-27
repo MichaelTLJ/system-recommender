@@ -348,7 +348,7 @@ def main():
     
     # 4. Ejecutar flujo de recomendación (Puntos 1-5)
     base_recommendations = system.run_recommendation_workflow(
-        target_user_id=1,
+        target_user_id=4,
         k=5,
         top_n=10,
         threshold=3.0,
