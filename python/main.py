@@ -54,6 +54,9 @@ class RecommendationSystem:
             self.user_ratings = cuda_rec_engine.build_user_ratings(self.ratings)
             num_users = len(self.user_ratings)
             print(f"  └─ {num_users} usuarios únicos")
+
+            print("✓ Transfiriendo datos a la memoria de la GPU (VRAM)...")
+            cuda_rec_engine.init_cuda_engine(self.user_ratings)
             
             # Cargar DataFrame para influencers
             self.movies_df = pd.read_csv(self.movies_path)
@@ -348,7 +351,7 @@ def main():
     
     # 4. Ejecutar flujo de recomendación (Puntos 1-5)
     base_recommendations = system.run_recommendation_workflow(
-        target_user_id=4,
+        target_user_id=10,
         k=5,
         top_n=10,
         threshold=3.0,

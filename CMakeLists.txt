@@ -23,6 +23,8 @@ pybind11_add_module(cuda_rec_engine NO_EXTRAS
     src/knn.cpp
     src/recommender.cpp
     src/cuda_kernel.cu
+    src/similarity_kernel.cu
+    src/cuda_bridge.cpp
 )
 
 # 5. Incluir la carpeta de tus headers para que IntelliSense encuentre "cuda_kernel.cuh"

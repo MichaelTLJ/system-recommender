@@ -4,6 +4,7 @@
 #include "../include/data_loader.hpp"
 #include "../include/recommender.hpp"
 #include "../include/knn.hpp"
+#include "../include/cuda_bridge.hpp"
 
 namespace py = pybind11;
 
@@ -42,6 +43,7 @@ PYBIND11_MODULE(cuda_rec_engine, m) {
     m.def("load_ratings", &load_ratings);
     m.def("load_movies", &load_movies);
     m.def("build_user_ratings", &build_user_ratings);
+    m.def("init_cuda_engine", &init_cuda_engine, "Carga los ratings a la VRAM");
     m.def("find_knn", &find_knn);
     m.def("recommend_movies", &recommend_movies);
 }
