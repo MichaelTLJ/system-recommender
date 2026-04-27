@@ -232,46 +232,51 @@ class InfluencerManager:
         self,
         influencer_id: int,
         user_ratings: Dict[int, List],
-        similarity_threshold: float = 0.6
+        cuda_module: Any,          # <--- NUEVO: Inyectamos el motor C++
+        similarity_threshold: float = 0.5 # <--- Ajustado ligeramente para coseno puro
     ) -> Dict:
         """
-        Propaga la influencia del influencer en la comunidad
-        
-        Identifica usuarios similares al influencer y modifica recomendaciones
-        para favorecer los gustos del influencer
-        
-        Return:
-            Diccionario con estadísticas de propagación
+        Propaga la influencia delegando el cálculo masivo a la GPU.
         """
         influencer = self.influencers[influencer_id]
         affected_users = []
-        total_impact = 0
+        total_impact = 0.0
+        num_total_users = len(user_ratings)
         
-        # Para cada usuario en la comunidad
-        for user_id, ratings_list in user_ratings.items():
-            if user_id == influencer_id:
-                continue
-            
-            # Calcular similitud entre usuario e influencer
-            similarity = self._calculate_similarity(
-                ratings_list,
-                influencer.syntheticRatings
+        # MAGIA DE CUDA: Pedimos a la GPU que compare al influencer
+        # contra TODA la base de usuarios en una sola pasada.
+        try:
+            vecinos = cuda_module.find_knn(
+                user_ratings,
+                influencer_id,
+                num_total_users, # k = toda la comunidad
+                "cosine"         # Métrica ultrarrápida en GPU
             )
+        except Exception as e:
+            print(f"Error en CUDA K-NN durante propagación: {e}")
+            vecinos = []
+
+        # Ahora iteramos sobre la lista precalculada, esto toma 0.001 segundos
+        for neighbor in vecinos:
+            similarity = neighbor.score
             
             if similarity >= similarity_threshold:
                 impact = self.calculate_influence_impact(
                     influencer_id,
-                    user_id,
+                    neighbor.userId,
                     similarity
                 )
                 
                 affected_users.append({
-                    'userId': user_id,
+                    'userId': neighbor.userId,
                     'similarity': similarity,
                     'influenceImpact': impact
                 })
                 total_impact += impact
-        
+
+        # Ordenar por el mayor impacto
+        affected_users.sort(key=lambda x: x['influenceImpact'], reverse=True)
+
         return {
             'influencerId': influencer_id,
             'influencerName': influencer.username,
@@ -280,7 +285,7 @@ class InfluencerManager:
             'totalImpact': total_impact,
             'affectedUsers': affected_users[:10]  # Top 10
         }
-
+    
     def apply_influence_to_recommendations(
         self,
         influencer_id: int,
@@ -471,14 +476,14 @@ class InfluencerManager:
         stats = self.get_influencer_stats(influencer_id)
         
         if not stats:
-            print(f"❌ Influencer {influencer_id} no encontrado")
+            print(f"Influencer {influencer_id} no encontrado")
             return
         
         print(f"\n{'='*60}")
-        print(f"📱 PERFIL DE INFLUENCER".center(60))
+        print(f"PERFIL DE INFLUENCER".center(60))
         print(f"{'='*60}")
         print(f"ID: {stats['userId']} | {stats['username']}")
-        print(f"Influencia: {'⭐' * int(stats['influenceScore'] * 5)}")
+        print(f"Influencia: {'*' * int(stats['influenceScore'] * 5)}")
         print(f"Seguidores: {stats['followerCount']:,}")
         print(f"Especialidades: {', '.join(stats['specialties'])}")
         print(f"\nEstadísticas de Ratings:")

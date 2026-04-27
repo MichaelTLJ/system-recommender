@@ -15,14 +15,14 @@ def print_menu():
     print("SISTEMA DE RECOMENDACIÓN ESCALABLE - MENÚ PRINCIPAL".center(80))
     print("="*80)
     print("""
-    1. 📊 Ver estado de requisitos
-    2. ⚡ Ver análisis de complejidad
-    3. 👑 Información sobre influencers
-    4. 📈 Información sobre escalabilidad
-    5. 🔧 Compilar proyecto (CMake)
-    6. ▶️  Ejecutar programa principal
-    7. 📋 Ver arquitectura
-    8. ❌ Salir
+    1. Ver estado de requisitos
+    2. Ver análisis de complejidad
+    3. Información sobre influencers
+    4. Información sobre escalabilidad
+    5. Compilar proyecto (CMake)
+    6. Ejecutar programa principal
+    7. Ver arquitectura
+    8. Salir
     """)
     print("="*80)
 
@@ -36,7 +36,7 @@ def show_requirements_status():
 def show_architecture():
     """Muestra información de arquitectura"""
     print("\n" + "="*80)
-    print("🏗️  ARQUITECTURA DEL SISTEMA".center(80))
+    print("ARQUITECTURA DEL SISTEMA".center(80))
     print("="*80)
     
     print("""
@@ -64,13 +64,13 @@ VENTAJAS VS MATRIZ DENSA
 
     MATRIZ DENSA (float32):
     ┌────────────────────────────────────┐
-    │ 1M × 50K × 4 bytes = 200 TB        │  ❌ IMPOSIBLE
+    │ 1M × 50K × 4 bytes = 200 TB        │  IMPOSIBLE
     └────────────────────────────────────┘
 
     MATRIZ DISPERSA (Hash):
     ┌────────────────────────────────────┐
     │ 1M usuarios × 200 ratings × 32 B   │
-    │ = 6.4 GB                           │  ✓ VIABLE
+    │ = 6.4 GB                           │  VIABLE
     │ AHORRO: 97% memoria                │
     └────────────────────────────────────┘
 
@@ -141,10 +141,10 @@ ESCALABILIDAD (RTX 4050 - 12GB VRAM)
 
     Usuarios    Películas   Memoria     K-NN Time   Status
     ──────────────────────────────────────────────────────
-    1K          5K          64 MB       1-5 ms      ✓ Rápido
-    10K         50K         640 MB      10-50 ms    ✓ Normal
-    100K        500K        6.4 GB      100-500 ms  ✓ Lento
-    500K        2.5M        32 GB       ?           ✗ OOM
+    1K          5K          64 MB       1-5 ms      Rápido
+    10K         50K         640 MB      10-50 ms    Normal
+    100K        500K        6.4 GB      100-500 ms  Lento
+    500K        2.5M        32 GB       ?           OOM
 
     Límite teórico: ~600K usuarios
     Dataset máximo: ~15GB
@@ -175,7 +175,7 @@ INTEGRACIÓN CUDA (Futuro)
 def show_influencers_info():
     """Muestra información sobre influencers"""
     print("\n" + "="*80)
-    print("👑 SISTEMA DE INFLUENCERS - PUNTO 6".center(80))
+    print("SISTEMA DE INFLUENCERS - PUNTO 6".center(80))
     print("="*80)
     
     print("""
@@ -281,7 +281,7 @@ Caso 4: Influencer con specialties muy nichos
 def show_scalability_info():
     """Muestra información sobre escalabilidad"""
     print("\n" + "="*80)
-    print("📈 ANÁLISIS DE ESCALABILIDAD".center(80))
+    print("ANÁLISIS DE ESCALABILIDAD".center(80))
     print("="*80)
     
     print("""
@@ -294,7 +294,7 @@ Respuesta: No cargar TODO en memoria
 ESTRATEGIAS DE ESCALABILIDAD
 ────────────────────────────
 
-1. MATRIZ DISPERSA (IMPLEMENTADO ✓)
+1. MATRIZ DISPERSA (IMPLEMENTADO)
    ─────────────────────────────────
    
    • Almacenar solo ratings existentes
@@ -353,7 +353,7 @@ Influencer impact       200-500 ms      4-6 GB
 ROADMAP DE ESCALABILIDAD
 ────────────────────────
 
-Fase 1: Sparse Matrix (✓ HECHO)
+Fase 1: Sparse Matrix (HECHO)
   └─ Soporta hasta 15GB
 
 Fase 2: GPU Acceleration (PRÓXIMO)
@@ -411,7 +411,7 @@ DEMOSTRACIÓN DE ESCALABILIDAD
 def show_summary():
     """Muestra resumen ejecutivo"""
     print("\n" + "="*80)
-    print("📋 RESUMEN EJECUTIVO".center(80))
+    print("RESUMEN EJECUTIVO".center(80))
     print("="*80)
     
     tracker = RequirementsTracker()
@@ -419,11 +419,11 @@ def show_summary():
     
     print(f"""
 ESTADO DEL PROYECTO
-──────────────────
-✓ Completado:       {summary['completed']}/6 puntos
-⟳ Mejora:          {summary['needs_improvement']}/6 puntos  
-❌ Pendiente:       {summary['todo']}/6 puntos
-📊 Progreso:        {summary['progress_pct']:.1f}%
+───────────────────
+Completado:       {summary['completed']}/6 puntos
+Mejora:          {summary['needs_improvement']}/6 puntos  
+Pendiente:       {summary['todo']}/6 puntos
+Progreso:        {summary['progress_pct']:.1f}%
 
 PRÓXIMOS PASOS (Orden de Prioridad)
 ───────────────────────────────────
@@ -444,18 +444,18 @@ PRÓXIMOS PASOS (Orden de Prioridad)
    □ Análisis de comunidades
 
 RECURSOS DISPONIBLES
-────────────────────
-✓ GPU: RTX 4050 (12GB VRAM)
-✓ Lenguajes: C++17, CUDA, Python 3.10+
-✓ Dataset: MovieLens 25M disponible
-✓ Framework: pybind11 (Python bindings)
+────────────────────────
+GPU: RTX 4050 (12GB VRAM)
+Lenguajes: C++17, CUDA, Python 3.10+
+Dataset: MovieLens 25M disponible
+Framework: pybind11 (Python bindings)
 
 CONTACTO / RECURSOS
-──────────────────
-📖 Documentación: README.md
-📊 Requisitos: python requirements_tracker.py
-⚙️  Compilar: cmake --build build
-▶️  Ejecutar: python main.py
+────────────────────────
+Documentación: README.md
+Requisitos: python requirements_tracker.py
+Compilar: cmake --build build
+Ejecutar: python main.py
 """)
     print("="*80 + "\n")
 
@@ -501,18 +501,18 @@ def main():
             elif choice == "4":
                 show_scalability_info()
             elif choice == "5":
-                print("🔧 Compilar proyecto...")
+                print("Compilar proyecto...")
                 os.system("cd .. && cmake --build build")
             elif choice == "6":
-                print("▶️  Ejecutar programa principal...")
+                print("Ejecutar programa principal...")
                 os.system("python main.py")
             elif choice == "7":
                 show_architecture()
             elif choice == "8":
-                print("¡Hasta luego! 👋")
+                print("¡Hasta luego!")
                 break
             else:
-                print("❌ Opción inválida")
+                print("Opción inválida")
 
 
 if __name__ == "__main__":

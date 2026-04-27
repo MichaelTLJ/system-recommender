@@ -348,7 +348,7 @@ class BenchmarkSuite:
     def print_results(self):
         """Imprime resultados de benchmarks"""
         if not self.results:
-            print("❌ No hay resultados de benchmark para mostrar")
+            print("No hay resultados de benchmark para mostrar")
             return
         
         print("\n" + "="*100)
@@ -364,7 +364,7 @@ class BenchmarkSuite:
             by_type[key].append(result)
         
         for bench_type, results in by_type.items():
-            print(f"\n📊 {bench_type}")
+            print(f"\n{bench_type}")
             print("-" * 100)
             print(f"{'Prueba':<30} {'Tamaño':<15} {'Tiempo (ms)':<15} {'Memoria (MB)':<15} {'Complejidad':<20}")
             print("-" * 100)

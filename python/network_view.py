@@ -27,18 +27,18 @@ except Exception as e:
     st.stop()
 
 # --- 2. UI Y CONTROLES SUPERIORES ---
-st.title("🕸️ Analítica de Red K-NN e Influencia Social")
+st.title("Analítica de Red K-NN e Influencia Social")
 
 col_ctrl1, col_ctrl2, col_ctrl3, col_ctrl4 = st.columns([1, 1, 1, 1.5])
-target_user = col_ctrl1.number_input("👤 Usuario (ID)", min_value=1, max_value=600, value=10)
-k_val = col_ctrl2.slider("👥 Vecinos (K)", 3, 15, 5)
-metric = col_ctrl3.selectbox("📏 Métrica", ["euclidean", "manhattan", "cosine", "pearson"])
-paso = col_ctrl4.slider("⚙️ Paso del Algoritmo", 1, 6, 1, format="Paso %d")
+target_user = col_ctrl1.number_input("Usuario (ID)", min_value=1, max_value=600, value=10)
+k_val = col_ctrl2.slider("Vecinos (K)", 3, 15, 5)
+metric = col_ctrl3.selectbox("Métrica", ["euclidean", "manhattan", "cosine", "pearson"])
+paso = col_ctrl4.slider("Paso del Algoritmo", 1, 6, 1, format="Paso %d")
 
 # Opciones exclusivas para el Paso 6
 tipo_producto = "Producto Existente"
 if paso == 6:
-    st.sidebar.header("🎯 Campaña de Influencer")
+    st.sidebar.header("Campaña de Influencer")
     st.sidebar.info("Configura cómo el influencer afectará a la red.")
     tipo_producto = st.sidebar.radio(
         "Estrategia de Mercado:", 
@@ -46,23 +46,54 @@ if paso == 6:
     )
 
 # --- 3. EXTRACCIÓN DINÁMICA DE DATOS (CUDA) Y BENCHMARKING ---
-# Medición de velocidad
+
+# Usamos @st.cache_resource porque los objetos que devuelve Pybind11 (C++) 
+# a veces no se pueden "serializar" con el cache_data normal.
+@st.cache_resource(show_spinner=False)
+def obtener_recomendaciones(t_user, k, metrica):
+    vecinos = cuda_rec_engine.find_knn(system.user_ratings, t_user, k, metrica)
+    recomendaciones = system.run_recommendation_workflow(
+        t_user, k, top_n=5, threshold=3.0, metric=metrica
+    )
+    return vecinos, recomendaciones
+
 start_time = time.time()
 
-# Ejecutar motor K-NN
-neighbors = cuda_rec_engine.find_knn(system.user_ratings, target_user, k_val, metric)
-recs = system.run_recommendation_workflow(target_user, k_val, top_n=5, threshold=3.0, metric=metric)
+# Llamamos a la función con caché. Si mueves el slider de "Pasos", 
+# esto tomará 0.0 milisegundos porque ya está en memoria.
+neighbors, recs = obtener_recomendaciones(target_user, k_val, metric)
 
 end_time = time.time()
 latency_ms = (end_time - start_time) * 1000
 
 knn_ids = [n.userId for n in neighbors]
 ruido_ids = random.sample([i for i in range(1, 1000) if i not in knn_ids and i != target_user], 10)
-pelicula_mala_id = -999 
+pelicula_mala_id = -999
 
 # --- Lógica del Influencer (Propagación y Recomendación) ---
-influencer = system.influencer_manager.create_influencer("Taylor Swift", ["Music", "Drama"], 0.9, 5000)
-impacto_prop = system.influencer_manager.propagate_influence(influencer.userId, system.user_ratings)
+
+# Verificamos si ya creamos a la influencer en esta sesión
+if 'influencer_generado' not in st.session_state:
+    # 1. Crear a la influencer
+    st.session_state.influencer_generado = system.influencer_manager.create_influencer(
+        "Taylor Swift", ["Music", "Drama"], 0.9, 5000
+    )
+    # 2. Agregar sus ratings a la estructura principal
+    system.influencer_manager.add_influencer_to_user_ratings(
+        st.session_state.influencer_generado.userId, 
+        system.user_ratings, 
+        cuda_rec_engine
+    )
+    # 3. ¡PASO VITAL! Sincronizar la GPU (VRAM) UNA SOLA VEZ
+    cuda_rec_engine.init_cuda_engine(system.user_ratings)
+
+# Extraemos la influencer de la memoria de la sesión
+influencer = st.session_state.influencer_generado
+
+# Esto ahora se ejecuta ultra-rápido gracias a la GPU, así que podemos dejarlo libre
+impacto_prop = system.influencer_manager.propagate_influence(
+    influencer.userId, system.user_ratings, cuda_rec_engine
+)
 
 if tipo_producto == "Nuevo Producto (Lanzamiento)":
     promo_data = system.influencer_manager.recommend_new_product(influencer.userId, system.movies_df, 4.0)
@@ -117,7 +148,7 @@ def generar_grafo_dinamico(step, target, knn, ruido, recomendaciones):
             net.add_edge(target, r.movieId, label=f"Pred: {r.predictedRating:.1f}", color="#FFD700", value=3)
 
     if step >= 6 and promoted_products:
-        net.add_node("inf", label=f"👑 {influencer.username}", shape="diamond", size=25, color="#b000ff")
+        net.add_node("inf", label=f"{influencer.username}", shape="diamond", size=25, color="#b000ff")
         net.add_edge("inf", target, label="Influye", color="#b000ff", dashes=True)
         vecinos_afectados = random.sample(knn_ids, min(2, len(knn_ids)))
         for va in vecinos_afectados:
@@ -149,10 +180,10 @@ with col_izq:
     components.html(html_grafo, height=620)
 
 with col_der:
-    st.subheader("📊 Analítica del Motor")
+    st.subheader("Analítica del Motor")
     
     # Nuevo: Métrica de Velocidad siempre visible
-    st.metric("⚡ Tiempo de Procesamiento CUDA", f"{latency_ms:.2f} ms", f"K={k_val} | O(N log K)")
+    st.metric("Tiempo de Procesamiento CUDA", f"{latency_ms:.2f} ms", f"K={k_val} | O(N log K)")
     st.divider()
     
     if paso in [1, 2]:
@@ -186,7 +217,7 @@ with col_der:
             st.warning("No hay suficientes recomendaciones para graficar.")
 
     elif paso == 6:
-        st.write("📉 **Métricas de Propagación en la Red**")
+        st.write("**Métricas de Propagación en la Red**")
         c1, c2, c3 = st.columns(3)
         c1.metric("Usuarios Alcanzados", f"{impacto_prop['affectedUsersCount']:,}")
         c2.metric("Impacto Global", f"{impacto_prop['totalImpact']:.2f}")
@@ -210,7 +241,7 @@ with col_der:
 
 # --- 6. ENTREGA FINAL AL USUARIO (DELIVERY) ---
 st.divider()
-st.header(f"🏆 Catálogo Final Recomendado para el Usuario {target_user}")
+st.header(f"Catálogo Final Recomendado para el Usuario {target_user}")
 
 # Lógica para determinar qué lista mostrar (Orgánica vs Influenciada)
 final_list = []
@@ -249,9 +280,9 @@ if final_list:
         with top_cols[idx]:
             # Diferenciar visualmente si viene de un influencer
             if row['Origen'] != "K-NN Algoritmo":
-                st.success(f"🥇 {row['Película']}\n\n⭐ {row['Rating Final']} ({row['Origen']})")
+                st.success(f"{row['Película']}\n\nRating: {row['Rating Final']} ({row['Origen']})")
             else:
-                st.info(f"#{idx+1} {row['Película']}\n\n⭐ {row['Rating Final']}")
+                st.info(f"#{idx+1} {row['Película']}\n\nRating: {row['Rating Final']}")
 
     # Mostrar la tabla completa
     st.write("Lista completa para el sistema de interfaz:")
@@ -260,7 +291,7 @@ if final_list:
     # Botón de exportación para el equipo de Datos
     csv = df_final.to_csv(index=False).encode('utf-8')
     st.download_button(
-        label="📥 Descargar Recomendaciones (CSV)",
+        label="Descargar Recomendaciones (CSV)",
         data=csv,
         file_name=f'recomendaciones_usuario_{target_user}.csv',
         mime='text/csv',

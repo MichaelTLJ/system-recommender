@@ -9,10 +9,10 @@ from typing import List
 import sys
 
 class Status(Enum):
-    COMPLETED = "✓ COMPLETADO"
-    PARTIAL = "◐ PARCIALMENTE IMPLEMENTADO"
-    TODO = "✗ NO IMPLEMENTADO"
-    NEEDS_IMPROVEMENT = "⟳ REQUIERE MEJORA"
+    COMPLETED = "COMPLETADO"
+    PARTIAL = "PARCIALMENTE IMPLEMENTADO"
+    TODO = "NO IMPLEMENTADO"
+    NEEDS_IMPROVEMENT = "REQUIERE MEJORA"
 
 @dataclass
 class Requirement:
@@ -35,10 +35,10 @@ class RequirementsTracker:
                 status=Status.COMPLETED,
                 details="Implementadas 4 métricas: euclidiana, Manhattan, similitud del coseno, coeficiente de Pearson",
                 subtasks=[
-                    "✓ Distancia euclidiana",
-                    "✓ Distancia Manhattan",
-                    "✓ Similitud del coseno",
-                    "✓ Coeficiente de Pearson"
+                "Distancia euclidiana",
+                "Distancia Manhattan",
+                "Similitud del coseno",
+                "Coeficiente de Pearson"
                 ]
             ),
             Requirement(
@@ -48,9 +48,9 @@ class RequirementsTracker:
                 status=Status.COMPLETED,
                 details="Implementado algoritmo K-NN con soporte para todas las métricas",
                 subtasks=[
-                    "✓ Búsqueda de K vecinos más cercanos",
-                    "✓ Ordenamiento de usuarios por similitud",
-                    "✓ Filtrado por métrica de distancia"
+                "Búsqueda de K vecinos más cercanos",
+                "Ordenamiento de usuarios por similitud",
+                "Filtrado por métrica de distancia"
                 ]
             ),
             Requirement(
@@ -60,9 +60,9 @@ class RequirementsTracker:
                 status=Status.COMPLETED,
                 details="Uso de estructura dispersa para eficiencia en memoria",
                 subtasks=[
-                    "✓ Identificación de películas no vistas",
-                    "✓ Filtrado de candidatos",
-                    "✓ Uso de unordered_set para O(1) lookup"
+                "Identificación de películas no vistas",
+                "Filtrado de candidatos",
+                "Uso de unordered_set para O(1) lookup"
                 ]
             ),
             Requirement(
@@ -72,9 +72,9 @@ class RequirementsTracker:
                 status=Status.COMPLETED,
                 details="Threshold configurable, por defecto 3.0",
                 subtasks=[
-                    "✓ Parámetro threshold ajustable",
-                    "✓ Filtrado de ratings bajo umbral",
-                    "✓ Validación en tiempo de ejecución"
+                "Parámetro threshold ajustable",
+                "Filtrado de ratings bajo umbral",
+                "Validación en tiempo de ejecución"
                 ]
             ),
             Requirement(
@@ -84,11 +84,11 @@ class RequirementsTracker:
                 status=Status.COMPLETED,
                 details="Implementado con predicción, desempate jerárquico y score ajustado por confianza",
                 subtasks=[
-                    "✓ Predicción de rating (promedio de vecinos)",
-                    "✓ Ordenamiento por score predicho",
-                    "✓ Límite top-N configurable",
-                    "✓ Estrategia mejorada para empates",
-                    "✓ Factores de confianza según número de votos"
+                "Predicción de rating (promedio de vecinos)",
+                "Ordenamiento por score predicho",
+                "Límite top-N configurable",
+                "Estrategia mejorada para empates",
+                "Factores de confianza según número de votos"
                 ]
             ),
             Requirement(
@@ -98,13 +98,13 @@ class RequirementsTracker:
                 status=Status.COMPLETED,
                 details="Implementado con usuario sintético, influencia limitada, promociones nuevas/existentes y comparación antes/después",
                 subtasks=[
-                    "✓ Crear nuevo usuario con datos sintéticos",
-                    "✓ Mecanismo de influencia (propagar gustos)",
-                    "✓ Recomendar nuevo producto (6.1)",
-                    "✓ Recomendar producto existente (6.2)",
-                    "✓ Ajustar ranking final con influenceBoost limitado",
-                    "✓ Comparar posiciones antes/después",
-                    "✓ Análisis de impacto de influencer en comunidad"
+                "Crear nuevo usuario con datos sintéticos",
+                "Mecanismo de influencia (propagar gustos)",
+                "Recomendar nuevo producto (6.1)",
+                "Recomendar producto existente (6.2)",
+                "Ajustar ranking final con influenceBoost limitado",
+                "Comparar posiciones antes/después",
+                "Análisis de impacto de influencer en comunidad"
                 ]
             )
         ]
@@ -124,11 +124,11 @@ class RequirementsTracker:
         total = len(self.requirements)
         progress_pct = (completed / total) * 100
         
-        print(f"\n📊 PROGRESO GENERAL: {progress_pct:.1f}% ({completed}/{total} completado)")
-        print(f"   ✓ Completado: {completed}")
-        print(f"   ◐ Parcial: {partial}")
-        print(f"   ⟳ Mejora: {improvement}")
-        print(f"   ✗ Pendiente: {todo}")
+        print(f"\nPROGRESO GENERAL: {progress_pct:.1f}% ({completed}/{total} completado)")
+        print(f"   Completado: {completed}")
+        print(f"   Parcial: {partial}")
+        print(f"   Mejora: {improvement}")
+        print(f"   Pendiente: {todo}")
         
         print("\n" + "-"*80)
         
@@ -156,16 +156,16 @@ class RequirementsTracker:
     def _get_status_emoji(self, status: Status) -> str:
         """Retorna emoji según estado"""
         emojis = {
-            Status.COMPLETED: "✅",
-            Status.PARTIAL: "🟡",
-            Status.NEEDS_IMPROVEMENT: "🔄",
-            Status.TODO: "❌"
+            Status.COMPLETED: "ok",
+            Status.PARTIAL: ".",
+            Status.NEEDS_IMPROVEMENT: "><",
+            Status.TODO: "X"
         }
-        return emojis.get(status, "❓")
+        return emojis.get(status, "?")
     
     def _print_priority_tasks(self):
         """Imprime tareas prioritarias"""
-        print("\n🎯 TAREAS PRIORITARIAS (Orden de ejecución recomendado):")
+        print("\nTAREAS PRIORITARIAS (Orden de ejecución recomendado):")
         print("\n   Fase 1 - Mejoras Core:")
         print("   1. Optimización de similitud para datasets grandes")
         print("   2. Ajuste experimental de lambda y minConfidence")

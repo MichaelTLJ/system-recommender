@@ -86,9 +86,9 @@ std::vector<Recommendation> recommend_movies(
     // PROPUESTA 3: Ordenamiento jerárquico de 3 niveles
     std::sort(recommendations.begin(), recommendations.end(),
         [](const Recommendation& a, const Recommendation& b) {
-            // NIVEL 1: Comparar predicción bruta
-            if (std::abs(a.predictedRating - b.predictedRating) > 0.01f) {
-                return a.predictedRating > b.predictedRating;
+            // NIVEL 1: Comparar score de confianza (Suavizado Bayesiano)
+            if (std::abs(a.confidenceScore - b.confidenceScore) > 0.01f) {
+                return a.confidenceScore > b.confidenceScore;
             }
 
             // NIVEL 2: Desempate por número de votos (mayor = más consenso)
